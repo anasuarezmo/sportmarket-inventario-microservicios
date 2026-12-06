@@ -1,0 +1,65 @@
+# Inventario: entradas, salidas, ajustes, traslados, saldo por bodega y kardex. Puerto 3004.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventario
+  namespace: sportmarket
+  labels:
+    app: inventario
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: inventario
+  template:
+    metadata:
+      labels:
+        app: inventario
+    spec:
+      containers:
+        - name: inventario
+          image: sportmarket-inventario:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3004
+          envFrom:
+            - configMapRef:
+                name: sportmarket-config
+          env:
+            - name: PORT
+              value: "3004"
+            - name: TIMEOUT_MS
+              value: "3000"
+            - name: DB_NAME
+              value: inventario_db
+            - name: DB_USER
+              value: inventario_user
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sportmarket-secretos
+                  key: DB_PASSWORD
+            - name: INTERNAL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: sportmarket-secretos
+                  key: INTERNAL_TOKEN
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3004
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3004
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests:
+              memory: "128Mi"
+            limits:
+              memory: "256Mi"
