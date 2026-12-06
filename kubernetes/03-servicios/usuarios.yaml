@@ -1,0 +1,83 @@
+# Usuarios y Autenticacion: emite el JWT y gestiona usuarios y roles. Puerto 5001.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: usuarios
+  namespace: sportmarket
+  labels:
+    app: usuarios
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: usuarios
+  template:
+    metadata:
+      labels:
+        app: usuarios
+    spec:
+      containers:
+        - name: usuarios
+          image: sportmarket-usuarios:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5001
+          envFrom:
+            - configMapRef:
+                name: sportmarket-config
+          env:
+            - name: PORT
+              value: "5001"
+            - name: DB_NAME
+              value: usuarios_db
+            - name: DB_USER
+              value: usuarios_user
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sportmarket-secretos
+                  key: DB_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: sportmarket-secretos
+                  key: JWT_SECRET
+            - name: INTERNAL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: sportmarket-secretos
+                  key: INTERNAL_TOKEN
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5001
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5001
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests:
+              memory: "128Mi"
+            limits:
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: usuarios
+  namespace: sportmarket
+spec:
+  type: ClusterIP
+  selector:
+    app: usuarios
+  ports:
+    - name: http
+      port: 5001
+      targetPort: 5001
+      protocol: TCP
