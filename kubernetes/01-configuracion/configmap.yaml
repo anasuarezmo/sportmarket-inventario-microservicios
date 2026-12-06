@@ -1,0 +1,22 @@
+# Configuracion compartida y no sensible de todos los servicios.
+# Lo propio de cada servicio (PORT, DB_NAME, DB_USER, TIMEOUT) va en su Deployment.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sportmarket-config
+  namespace: sportmarket
+  labels:
+    app.kubernetes.io/part-of: sportmarket
+data:
+  DB_HOST: "mysql"
+  DB_PORT: "3306"
+  JWT_EXPIRES_MINUTES: "60"
+  REINTENTOS: "3"
+  CACHE_TTL_SEG: "30"
+  URL_USUARIOS: "http://usuarios:5001"
+  URL_BODEGAS: "http://bodegas:5002"
+  URL_CATALOGO: "http://catalogo:3003"
+  URL_INVENTARIO: "http://inventario:3004"
+  URL_COMPRAS: "http://compras:8005"
+  URL_DEVOLUCIONES: "http://devoluciones:5006"
+  URL_REPORTES: "http://reportes:5007"
