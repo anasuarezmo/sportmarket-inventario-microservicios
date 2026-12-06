@@ -1,0 +1,65 @@
+# Reportes: consultas agregadas de inventario con caché corta. Puerto 5007.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reportes
+  namespace: sportmarket
+  labels:
+    app: reportes
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reportes
+  template:
+    metadata:
+      labels:
+        app: reportes
+    spec:
+      containers:
+        - name: reportes
+          image: sportmarket-reportes:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5007
+          envFrom:
+            - configMapRef:
+                name: sportmarket-config
+          env:
+            - name: PORT
+              value: "5007"
+            - name: TIMEOUT_SEG
+              value: "3"
+            - name: DB_NAME
+              value: reportes_db
+            - name: DB_USER
+              value: reportes_user
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sportmarket-secretos
+                  key: DB_PASSWORD
+            - name: INTERNAL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: sportmarket-secretos
+                  key: INTERNAL_TOKEN
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5007
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5007
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests:
+              memory: "128Mi"
+            limits:
+              memory: "256Mi"
