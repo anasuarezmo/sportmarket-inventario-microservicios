@@ -1,0 +1,8 @@
+# Namespace donde viven todos los recursos de SportMarket en Kubernetes.
+# Uso: kubectl apply -f kubernetes/00-namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sportmarket
+  labels:
+    app.kubernetes.io/part-of: sportmarket
