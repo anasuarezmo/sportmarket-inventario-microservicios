@@ -63,3 +63,18 @@ spec:
               memory: "128Mi"
             limits:
               memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reportes
+  namespace: sportmarket
+spec:
+  type: ClusterIP
+  selector:
+    app: reportes
+  ports:
+    - name: http
+      port: 5007
+      targetPort: 5007
+      protocol: TCP
