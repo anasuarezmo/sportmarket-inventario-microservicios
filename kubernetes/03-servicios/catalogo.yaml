@@ -1,0 +1,78 @@
+# Catalogo: productos, categorias y subcategorias. Puerto 3003.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogo
+  namespace: sportmarket
+  labels:
+    app: catalogo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: catalogo
+  template:
+    metadata:
+      labels:
+        app: catalogo
+    spec:
+      containers:
+        - name: catalogo
+          image: sportmarket-catalogo:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3003
+          envFrom:
+            - configMapRef:
+                name: sportmarket-config
+          env:
+            - name: PORT
+              value: "3003"
+            - name: DB_NAME
+              value: catalogo_db
+            - name: DB_USER
+              value: catalogo_user
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sportmarket-secretos
+                  key: DB_PASSWORD
+            - name: INTERNAL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: sportmarket-secretos
+                  key: INTERNAL_TOKEN
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3003
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3003
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests:
+              memory: "128Mi"
+            limits:
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogo
+  namespace: sportmarket
+spec:
+  type: ClusterIP
+  selector:
+    app: catalogo
+  ports:
+    - name: http
+      port: 3003
+      targetPort: 3003
+      protocol: TCP
