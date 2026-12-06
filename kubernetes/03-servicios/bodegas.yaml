@@ -61,3 +61,18 @@ spec:
               memory: "128Mi"
             limits:
               memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bodegas
+  namespace: sportmarket
+spec:
+  type: ClusterIP
+  selector:
+    app: bodegas
+  ports:
+    - name: http
+      port: 5002
+      targetPort: 5002
+      protocol: TCP
