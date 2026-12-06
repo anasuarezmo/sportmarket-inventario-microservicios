@@ -61,3 +61,18 @@ spec:
               memory: "128Mi"
             limits:
               memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogo
+  namespace: sportmarket
+spec:
+  type: ClusterIP
+  selector:
+    app: catalogo
+  ports:
+    - name: http
+      port: 3003
+      targetPort: 3003
+      protocol: TCP
