@@ -1,0 +1,81 @@
+# Compras y proveedores (Django). Puerto 8005.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: compras
+  namespace: sportmarket
+  labels:
+    app: compras
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: compras
+  template:
+    metadata:
+      labels:
+        app: compras
+    spec:
+      containers:
+        - name: compras
+          image: sportmarket-compras:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8005
+          envFrom:
+            - configMapRef:
+                name: sportmarket-config
+          env:
+            - name: DB_NAME
+              value: compras_db
+            - name: DB_USER
+              value: compras_user
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sportmarket-secretos
+                  key: DB_PASSWORD
+            - name: INTERNAL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: sportmarket-secretos
+                  key: INTERNAL_TOKEN
+            - name: DJANGO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sportmarket-secretos
+                  key: DJANGO_SECRET_KEY
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8005
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8005
+            initialDelaySeconds: 40
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests:
+              memory: "128Mi"
+            limits:
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: compras
+  namespace: sportmarket
+spec:
+  type: ClusterIP
+  selector:
+    app: compras
+  ports:
+    - name: http
+      port: 8005
+      targetPort: 8005
+      protocol: TCP
