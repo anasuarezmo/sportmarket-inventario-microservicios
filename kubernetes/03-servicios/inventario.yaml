@@ -63,3 +63,18 @@ spec:
               memory: "128Mi"
             limits:
               memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventario
+  namespace: sportmarket
+spec:
+  type: ClusterIP
+  selector:
+    app: inventario
+  ports:
+    - name: http
+      port: 3004
+      targetPort: 3004
+      protocol: TCP
