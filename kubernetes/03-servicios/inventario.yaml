@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: inventario
-          image: sportmarket-inventario:1.0
+          image: sportmarket-inventario:1.1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3004
