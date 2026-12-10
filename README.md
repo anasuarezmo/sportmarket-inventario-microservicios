@@ -91,7 +91,10 @@ Para retomar el clúster en un solo comando: `bash scripts/k8s-iniciar.sh`
 - Prueba de humo sobre el clúster, por el Gateway y con un inicio de sesión real: 52 comprobaciones correctas el 10/12/2026 (`GATEWAY=http://$(minikube ip -p sportmarket):30080 bash pruebas/edwin/humo_compose.sh`).
 - Escalado de Inventario a tres réplicas con el Service repartiendo entre los Pods, autorreparación al borrar un Pod, actualización progresiva y vuelta atrás (rollback) ante una imagen inexistente, y persistencia de los datos de MySQL al borrar su Pod. Los comandos están en el guion de `kubernetes/README.md`.
 - Datos base de la demo: `bash scripts/k8s-datos-demo.sh`.
+- Pruebas de carga con Locust sobre el Gateway del clúster (15 escenarios y tres cargas de 10, 50 y 150 usuarios). La línea base mostró 44 respuestas 500 en las escrituras de Inventario por deadlocks de MySQL; se corrigió reintentando la transacción y las mismas pruebas dieron 0 fallos con latencia equivalente (p95 de 33 ms con 150 usuarios). Detalle y tabla comparativa en `pruebas/edwin/README_Locust_K8s.md`.
 
 ## Estado del proyecto
 
 Las entregas 1 y 2 están completas. En la Entrega 3 el sistema funciona de extremo a extremo: los ocho servicios arrancan con un solo comando, solo el Gateway es accesible desde afuera, la comunicación entre servicios es por REST y existe evidencia de pruebas funcionales, de integración y de rendimiento.
+
+En la Entrega 4 el mismo sistema se despliega en Kubernetes (Minikube) con ConfigMap, Secret, volumen persistente y el Gateway como única entrada. Se verificó el funcionamiento completo por el Gateway, el escalado, la autorreparación, la actualización progresiva con vuelta atrás, la persistencia de los datos y el comportamiento bajo carga.
