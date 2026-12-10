@@ -1,0 +1,7 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,08 Inventario: registrar entrada,"CatchResponseError('HTTP 500: {""codigo"":""ERROR_INTERNO"",""mensaje"":""Error interno del servicio"",""detalles"":[],""correlation_id"":""7da808fb-1b2a-49c9-adda')",1,2026-12-10T16:53:27Z,2026-12-10T16:53:27Z
+POST,08 Inventario: registrar entrada,"CatchResponseError('HTTP 500: {""codigo"":""ERROR_INTERNO"",""mensaje"":""Error interno del servicio"",""detalles"":[],""correlation_id"":""af2be08d-e295-4f98-bba5')",1,2026-12-10T16:53:29Z,2026-12-10T16:53:29Z
+POST,08 Inventario: registrar entrada,"CatchResponseError('HTTP 500: {""codigo"":""ERROR_INTERNO"",""mensaje"":""Error interno del servicio"",""detalles"":[],""correlation_id"":""72af695a-5857-481a-afb8')",1,2026-12-10T16:53:24Z,2026-12-10T16:53:24Z
+POST,08 Inventario: registrar entrada,"CatchResponseError('HTTP 500: {""codigo"":""ERROR_INTERNO"",""mensaje"":""Error interno del servicio"",""detalles"":[],""correlation_id"":""8187a65d-72ef-4f08-b9b3')",1,2026-12-10T16:52:54Z,2026-12-10T16:52:54Z
+POST,08 Inventario: registrar entrada,"CatchResponseError('HTTP 500: {""codigo"":""ERROR_INTERNO"",""mensaje"":""Error interno del servicio"",""detalles"":[],""correlation_id"":""8e9160b0-cb4a-4e87-8bc9')",1,2026-12-10T16:53:24Z,2026-12-10T16:53:24Z
+POST,09 Inventario: registrar salida,"CatchResponseError('HTTP 500: {""codigo"":""ERROR_INTERNO"",""mensaje"":""Error interno del servicio"",""detalles"":[],""correlation_id"":""dc5a2782-afdf-4259-bbe2')",1,2026-12-10T16:53:06Z,2026-12-10T16:53:06Z
