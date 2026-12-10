@@ -1,4 +1,9 @@
 // Acceso a MySQL (inventario_db). Unica capa que escribe SQL. pool.query evita problemas de LIMIT con prepared statements.
+// MySQL aborta una de dos transacciones que se bloquean entre si (ER_LOCK_DEADLOCK); la recomendacion es reintentarla.
+const REINTENTOS_DEADLOCK = 3;
+const esDeadlock = (e) => Boolean(e) && (e.code === 'ER_LOCK_DEADLOCK' || e.errno === 1213);
+const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 function crearRepositorio(pool) {
   const filas = async (sql, params) => (await pool.query(sql, params))[0];
 
@@ -30,17 +35,21 @@ function crearRepositorio(pool) {
   return {
     ping: () => pool.query('SELECT 1'),
     // Ejecuta fn dentro de una transaccion: commit si termina bien, rollback si lanza cualquier error.
+    // Si MySQL aborta la transaccion por deadlock, se repite completa (hasta REINTENTOS_DEADLOCK veces, con espera creciente).
     async transaccion(fn) {
-      const conn = await pool.getConnection();
-      try {
-        await conn.beginTransaction();
-        const r = await fn(armarTx(conn));
-        await conn.commit();
-        return r;
-      } catch (e) {
-        await conn.rollback();
-        throw e;
-      } finally { conn.release(); }
+      for (let intento = 0; ; intento++) {
+        const conn = await pool.getConnection();
+        try {
+          await conn.beginTransaction();
+          const r = await fn(armarTx(conn));
+          await conn.commit();
+          return r;
+        } catch (e) {
+          await conn.rollback();
+          if (!esDeadlock(e) || intento >= REINTENTOS_DEADLOCK) throw e;
+        } finally { conn.release(); }
+        await esperar(15 * (intento + 1) + Math.floor(Math.random() * 25));
+      }
     },
     async movimientoPorOperacion(op) { return (await filas('SELECT * FROM movimiento WHERE operacion_id = ?', [op]))[0] || null; },
     async movimientoPorId(id) { return (await filas('SELECT * FROM movimiento WHERE id = ?', [id]))[0] || null; },

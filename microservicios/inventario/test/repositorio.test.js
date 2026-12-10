@@ -50,3 +50,23 @@ test('insertar movimiento devuelve el id; los valores van como parametros', asyn
   const ins = p.llamadas.find((l) => /^INSERT INTO movimiento/.test(l.sql));
   assert.ok(!/DROP/.test(ins.sql)); assert.ok(ins.params.includes("x'; DROP TABLE saldo;--"));
 });
+
+function errorDeadlock() {
+  const e = new Error('Deadlock found when trying to get lock; try restarting transaction');
+  e.code = 'ER_LOCK_DEADLOCK'; e.errno = 1213;
+  return e;
+}
+
+test('transaccion: si MySQL aborta por deadlock reintenta y termina bien', async () => {
+  const p = poolFalso(); let intentos = 0;
+  const r = await crearRepositorio(p).transaccion(async () => { intentos++; if (intentos === 1) throw errorDeadlock(); return 'ok'; });
+  assert.strictEqual(r, 'ok'); assert.strictEqual(intentos, 2);
+  assert.deepStrictEqual(p.eventos, ['begin', 'rollback', 'release', 'begin', 'commit', 'release']);
+});
+
+test('transaccion: si el deadlock persiste se rinde tras los reintentos y relanza el error', async () => {
+  const p = poolFalso(); let intentos = 0;
+  await assert.rejects(() => crearRepositorio(p).transaccion(async () => { intentos++; throw errorDeadlock(); }), /Deadlock/);
+  assert.strictEqual(intentos, 4);
+  assert.strictEqual(p.eventos.filter((e) => e === 'release').length, 4);
+});
