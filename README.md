@@ -75,8 +75,22 @@ Para detener sin perder los datos: `docker compose stop`. El comando `docker com
 ### Alcance y limitaciones
 
 - La recuperación de contraseña por correo está implementada, pero no tiene un servidor SMTP configurado en este entorno.
-- Kubernetes: la carpeta `kubernetes/` es trabajo preliminar y queda pendiente de confirmar si la entrega lo exige.
+- Kubernetes: se incorporó en la Entrega 4 (ver la sección siguiente).
 - Las pruebas de carga se hicieron en un solo equipo y con carga moderada; no determinan la capacidad máxima del sistema.
+
+## Entrega 4: Kubernetes y documentación técnica
+
+### Despliegue en Kubernetes
+
+El mismo sistema de la Entrega 3 (API Gateway, siete microservicios y MySQL) se despliega en un clúster local de Minikube: un Deployment y un Service por servicio, un ConfigMap con las direcciones, un Secret creado desde el `.env`, MySQL con un volumen persistente y el Gateway como único servicio expuesto (NodePort 30080). La guía de instalación desde cero, el uso diario y el guion de comandos de la demostración están en `kubernetes/README.md`; la contenerización, en `docker/README.md`.
+
+Para retomar el clúster en un solo comando: `bash scripts/k8s-iniciar.sh`
+
+### Pruebas y evidencias en Kubernetes
+
+- Prueba de humo sobre el clúster, por el Gateway y con un inicio de sesión real: 52 comprobaciones correctas el 10/12/2026 (`GATEWAY=http://$(minikube ip -p sportmarket):30080 bash pruebas/edwin/humo_compose.sh`).
+- Escalado de Inventario a tres réplicas con el Service repartiendo entre los Pods, autorreparación al borrar un Pod, actualización progresiva y vuelta atrás (rollback) ante una imagen inexistente, y persistencia de los datos de MySQL al borrar su Pod. Los comandos están en el guion de `kubernetes/README.md`.
+- Datos base de la demo: `bash scripts/k8s-datos-demo.sh`.
 
 ## Estado del proyecto
 
