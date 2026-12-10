@@ -57,6 +57,7 @@ Todos los comandos se ejecutan desde la raíz del repositorio.
 6. Crear las tablas de Usuarios, Bodegas, Devoluciones y Compras (Catálogo, Inventario y Reportes las crean solos): `bash scripts/k8s-esquemas.sh`
 7. Construir las imágenes dentro del clúster (etiqueta fija `1.0`):
    `for s in usuarios bodegas catalogo inventario compras devoluciones reportes gateway; do minikube image build -p sportmarket -t sportmarket-$s:1.0 -f docker/$s/Dockerfile .; done`
+   Inventario se despliega con la etiqueta `1.1` (incluye el reintento por deadlock): `minikube image build -p sportmarket -t sportmarket-inventario:1.1 -f docker/inventario/Dockerfile .`
 8. Desplegar los servicios y el Gateway: `kubectl apply -f kubernetes/03-servicios/`
 9. Esperar a que todo esté listo: `kubectl wait --for=condition=Ready pod --all -n sportmarket --timeout=300s`
 10. Crear el administrador inicial (pide correo y contraseña por teclado): `bash scripts/k8s-crear-admin.sh`
@@ -80,7 +81,7 @@ La URL del Gateway es `http://<ip de minikube>:30080` (se obtiene con `minikube 
 2. Entrada única: `curl http://$(minikube ip -p sportmarket):30080/health` y la prueba de humo (paso 12 de la instalación).
 3. Escalado: `kubectl scale deployment/inventario --replicas=3 -n sportmarket`, luego `kubectl get pods -l app=inventario -n sportmarket -o wide` y `kubectl get endpoints inventario -n sportmarket` (el Service reparte entre tres Pods).
 4. Autorreparación: borrar un Pod de Inventario (`kubectl delete pod <nombre> -n sportmarket`) y ver cómo Kubernetes crea otro mientras el Gateway sigue respondiendo `200`.
-5. Actualización progresiva: construir la versión 1.1 (`minikube image build -p sportmarket -t sportmarket-inventario:1.1 -f docker/inventario/Dockerfile .`), aplicarla con `kubectl set image deployment/inventario inventario=sportmarket-inventario:1.1 -n sportmarket` y seguirla con `kubectl rollout status deployment/inventario -n sportmarket`.
+5. Actualización progresiva: construir la versión 1.2 (`minikube image build -p sportmarket -t sportmarket-inventario:1.2 -f docker/inventario/Dockerfile .`), aplicarla con `kubectl set image deployment/inventario inventario=sportmarket-inventario:1.2 -n sportmarket` y seguirla con `kubectl rollout status deployment/inventario -n sportmarket`.
 6. Actualización fallida y rollback: aplicar una imagen inexistente (`...inventario:9.9`), comprobar que los Pods anteriores siguen sirviendo y volver atrás con `kubectl rollout undo deployment/inventario -n sportmarket`. El historial se ve con `kubectl rollout history deployment/inventario -n sportmarket`.
 7. Persistencia: contar filas en las bases, borrar el Pod de MySQL (`kubectl delete pod -l app=mysql -n sportmarket`), esperar al nuevo Pod y repetir el conteo: los datos son idénticos.
 8. Volver al estado del repositorio: `kubectl apply -f kubernetes/03-servicios/inventario.yaml`
@@ -94,6 +95,6 @@ La URL del Gateway es `http://<ip de minikube>:30080` (se obtiene con `minikube 
 ## Alcance y limitaciones
 
 - Es un clúster de un solo nodo (Minikube) pensado para desarrollo y demostración, no para producción.
-- Las imágenes se construyen dentro del clúster con etiqueta fija `1.0`; no hay un registro de imágenes.
+- Las imágenes se construyen dentro del clúster con etiqueta fija `1.0` (Inventario usa `1.1`, con el arreglo de deadlock); no hay un registro de imágenes.
 - MySQL es una única instancia con un volumen, sin replicación. Las contraseñas de las bases son de desarrollo.
 - El escalado se demuestra sobre Inventario; los demás servicios también admiten más réplicas con el mismo comando.
