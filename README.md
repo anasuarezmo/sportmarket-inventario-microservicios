@@ -92,6 +92,14 @@ Para retomar el clúster en un solo comando: `bash scripts/k8s-iniciar.sh`
 - Escalado de Inventario a tres réplicas con el Service repartiendo entre los Pods, autorreparación al borrar un Pod, actualización progresiva y vuelta atrás (rollback) ante una imagen inexistente, y persistencia de los datos de MySQL al borrar su Pod. Los comandos están en el guion de `kubernetes/README.md`.
 - Datos base de la demo: `bash scripts/k8s-datos-demo.sh`.
 - Pruebas de carga con Locust sobre el Gateway del clúster (15 escenarios y tres cargas de 10, 50 y 150 usuarios). La línea base mostró 44 respuestas 500 en las escrituras de Inventario por deadlocks de MySQL; se corrigió reintentando la transacción y las mismas pruebas dieron 0 fallos con latencia equivalente (p95 de 33 ms con 150 usuarios). Detalle y tabla comparativa en `pruebas/edwin/README_Locust_K8s.md`.
+- Pruebas de carga de Ana en Kubernetes: 32 ejecuciones sin errores, con la comparación de Bodegas con una y tres réplicas (el escalado no mostró una mejora constante en los tiempos de respuesta). Informe en `pruebas/ana/README_Entrega4.md`.
+
+### Documentación técnica
+
+- Arquitectura final en Kubernetes (diagrama): `docs/entrega-4/arquitectura-final.md`.
+- Instalación desde cero y uso diario: `kubernetes/README.md` (contenerización en `docker/README.md`).
+- Operación y consulta de logs: `docs/entrega-4/manual-operacion-logs.md`.
+- Documentación de la API por el Gateway (Swagger UI con los 8 contratos): `/docs` en la dirección del Gateway, por ejemplo `http://$(minikube ip -p sportmarket):30080/docs`. Los contratos están en `api-gateway/openapi/`.
 
 ## Estado del proyecto
 
