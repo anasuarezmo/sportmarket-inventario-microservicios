@@ -17,7 +17,7 @@ El proyecto se ejecutó en Ubuntu, utilizando Docker, Kubernetes y Minikube.
 
 La configuración utilizada fue:
 
-- Perfil local de Minikube: `minikube`.
+- Perfil local de Minikube: `sportmarket`.
 - Namespace: `sportmarket`.
 - Siete microservicios.
 - Un API Gateway.
@@ -31,13 +31,13 @@ El Gateway permite acceder al sistema mediante el puerto 30080.
 Para iniciar el clúster local:
 
 ```bash
-minikube start -p minikube
+minikube start -p sportmarket
 ```
 
 Comprobar su estado:
 
 ```bash
-minikube status -p minikube
+minikube status -p sportmarket
 ```
 
 Verificar los componentes desplegados:
@@ -55,7 +55,7 @@ Estos comandos corresponden a la operación de un clúster previamente instalado
 Para comprobar que el Gateway está funcionando:
 
 ```bash
-curl -i "http://$(minikube ip -p minikube):30080/health"
+curl -i "http://$(minikube ip -p sportmarket):30080/health"
 ```
 
 La respuesta esperada es HTTP 200 y un estado `UP`.
@@ -144,7 +144,7 @@ No se identificaron errores en las líneas consultadas.
 Para detener el clúster local sin eliminarlo:
 
 ```bash
-minikube stop -p minikube
+minikube stop -p sportmarket
 ```
 
 Los recursos y los datos almacenados en el volumen persistente se conservan para el siguiente inicio, siempre que no se elimine el clúster ni su almacenamiento.
