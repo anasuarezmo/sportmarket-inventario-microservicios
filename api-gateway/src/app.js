@@ -2,6 +2,7 @@
 const express = require('express');
 const { crearGateway } = require('./gateway');
 const { error } = require('./errores');
+const { montarDocumentacion } = require('./documentacion');
 
 function crearApp(config, fetchFn) {
   const gw = crearGateway(config, fetchFn);
@@ -16,6 +17,7 @@ function crearApp(config, fetchFn) {
     }
     next();
   });
+  montarDocumentacion(app);
   app.use(async (req, res) => {
     const consulta = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
     const r = await gw.manejar({ metodo: req.method, ruta: req.path, consulta, headers: req.headers, cuerpo: req.body });
