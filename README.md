@@ -99,6 +99,7 @@ Para retomar el clúster en un solo comando: `bash scripts/k8s-iniciar.sh`
 - Arquitectura final en Kubernetes (diagrama): `docs/entrega-4/arquitectura-final.md`.
 - Instalación desde cero y uso diario: `kubernetes/README.md` (contenerización en `docker/README.md`).
 - Operación y consulta de logs: `docs/entrega-4/manual-operacion-logs.md`.
+- Bitácora de uso de inteligencia artificial: `docs/entrega-4/Bitacora_IA_Entrega_4.pdf`.
 - Documentación de la API por el Gateway (Swagger UI con los 8 contratos): `/docs` en la dirección del Gateway, por ejemplo `http://$(minikube ip -p sportmarket):30080/docs`. Los contratos están en `api-gateway/openapi/`.
 
 ## Estado del proyecto
